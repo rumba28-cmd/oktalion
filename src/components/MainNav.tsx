@@ -8,7 +8,19 @@ function cx(...c: Array<string | false | null | undefined>) {
   return c.filter(Boolean).join(" ");
 }
 
-export function MainNav({ locale, labels }: { locale: string; labels: Labels }) {
+export function MainNav({
+  locale,
+  labels,
+  className,
+  linkClassName,
+  onNavigate
+}: {
+  locale: string;
+  labels: Labels;
+  className?: string;
+  linkClassName?: string;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname() || "";
 
   const items = [
@@ -23,7 +35,7 @@ export function MainNav({ locale, labels }: { locale: string; labels: Labels }) 
   }
 
   return (
-    <nav className="flex flex-wrap items-center gap-1 text-sm">
+    <nav className={cx("flex flex-wrap items-center gap-1 text-sm", className)}>
       {items.map((it) => {
         const active = isActive(it.href);
         return (
@@ -31,8 +43,10 @@ export function MainNav({ locale, labels }: { locale: string; labels: Labels }) 
             key={it.href}
             href={it.href}
             aria-current={active ? "page" : undefined}
+            onClick={() => onNavigate?.()}
             className={cx(
               "rounded-md px-3 py-2 transition",
+              linkClassName,
               active
                 ? "bg-brand-50 text-brand-900 ring-1 ring-brand-200"
                 : "text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
