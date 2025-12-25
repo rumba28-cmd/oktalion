@@ -1,26 +1,129 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
+/* Accessibility-first typography for seniors.
+   Tailwind sizes are in rem, so increasing html font-size scales the UI consistently. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --focus-ring: rgba(59, 130, 246, 0.45); /* fallback if brand vars not exist */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Start at 18px base (instead of browser default 16px).
+   If you want even bigger later: change 112.5% -> 118.75% (19px) or 125% (20px). */
+html {
+  font-size: 118.75%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
 }
+
+/* Make clickable items easier */
+a, button {
+  min-height: 44px; /* mobile/senior-friendly target size */
+}
+
+/* Inputs: clearer focus, slightly larger feel without breaking layout */
+input, select, textarea {
+  font-size: 1rem;
+}
+
+input:focus, select:focus, textarea:focus, button:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Prevent long words/URLs from breaking layout */
+* {
+  overflow-wrap: anywhere;
+}
+
+/* ====== Brand UI components (oktalion) ====== */
+@layer base {
+  body {
+    /* subtle but visible: brand → neutral → warm */
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 55%, #fff7ed 140%);
+  }
+
+  ::selection {
+    background: rgba(20, 184, 212, 0.25); /* brand-500 */
+  }
+}
+
+@layer components {
+  /* Cards */
+  .card {
+    @apply rounded-2xl border border-zinc-200 bg-white shadow-sm;
+  }
+
+  .card-soft {
+    @apply rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white shadow-sm;
+  }
+
+  .card-warm {
+    @apply rounded-2xl border border-sand-200 bg-gradient-to-br from-sand-50 to-white shadow-sm;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-3
+      text-sm font-semibold text-white transition;
+    @apply hover:bg-brand-800 active:bg-brand-900;
+    @apply focus:outline-none focus:ring-4 focus:ring-brand-200;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-brand-200 bg-white px-5 py-3
+      text-sm font-semibold text-brand-900 transition;
+    @apply hover:bg-brand-50 hover:border-brand-300;
+    @apply focus:outline-none focus:ring-4 focus:ring-brand-200;
+  }
+
+  .btn-warm {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-sand-500 px-5 py-3
+      text-sm font-semibold text-white transition;
+    @apply hover:bg-sand-600 active:bg-sand-700;
+    @apply focus:outline-none focus:ring-4 focus:ring-sand-200;
+  }
+
+  /* Badges */
+  .badge-brand {
+    @apply inline-flex items-center gap-2 rounded-full bg-brand-800 px-3 py-1 text-xs font-bold text-white;
+  }
+
+  .badge-warm {
+    @apply inline-flex items-center gap-2 rounded-full bg-sand-600 px-3 py-1 text-xs font-bold text-white;
+  }
+
+  /* Notices */
+  .notice-brand {
+    @apply rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm text-brand-900;
+  }
+
+  .notice-warm {
+    @apply rounded-xl border border-sand-200 bg-sand-50 p-3 text-sm text-sand-900;
+  }
+
+  /* Form fields (optional helpers) */
+  .input {
+    @apply w-full rounded-xl border border-zinc-200 bg-white px-3 py-2;
+    @apply focus:outline-none focus:ring-4 focus:ring-brand-200;
+  }
+  .select {
+    @apply w-full rounded-xl border border-zinc-200 bg-white px-3 py-2;
+    @apply focus:outline-none focus:ring-4 focus:ring-brand-200;
+  }
+  .textarea {
+    @apply w-full rounded-xl border border-zinc-200 bg-white px-3 py-2;
+    @apply focus:outline-none focus:ring-4 focus:ring-brand-200;
+  }
+
+  /* Links */
+  .link-brand {
+    @apply underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600;
+  }
+}
+

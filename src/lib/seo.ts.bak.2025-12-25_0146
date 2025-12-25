@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const locales = ["de", "ru", "uk"] as const;
+export type Locale = (typeof locales)[number];
+
+export function alternatesFor(path: string): Metadata["alternates"] {
+  // path должен быть вида "" или "leistungen" без ведущего /
+  const normalized = path ? `/${path}` : "";
+  const languages: Record<string, string> = {};
+
+  for (const l of locales) {
+    languages[l] = `${siteUrl}/${l}${normalized}`;
+  }
+
+  return {
+    canonical: `${siteUrl}/de${normalized}`, // каноникал на DE (можно поменять на текущую локаль)
+    languages
+  };
+}

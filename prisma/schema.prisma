@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Zone {
+  BERLIN
+  POTSDAM
+}
+
+enum OrderStatus {
+  pending_payment
+  paid
+  cancelled
+  expired
+  refunded
+}
+
+model ServicePackage {
+  id             String   @id @default(cuid())
+  code           String   @unique
+  titleDe        String
+  titleRu        String?
+  titleUk        String?
+  durationMin    Int
+  basePriceCents Int
+  active         Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  orders         Order[]
+}
+
+model SurchargeRule {
+  id        String   @id @default(cuid())
+  code      String   @unique // POTSDAM, WEEKEND, EXTRA_30
+  titleDe   String
+  titleRu   String?
+  titleUk   String?
+  kind      String   // "fixed" | "percent"
+  value     Int      // cents if fixed, percent int if percent
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WorkingRule {
+  id         String   @id @default(cuid())
+  zone       Zone
+  dayType    String   // WEEKDAY | SATURDAY | SUNDAY
+  startTimes String   // JSON string e.g. ["10:00","13:00","16:00"]
+  bufferMin  Int      @default(30)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([zone, dayType])
+  @@index([zone, dayType, active])
+}
+
+model CalendarException {
+  id        String   @id @default(cuid())
+  startsAt  DateTime
+  endsAt    DateTime
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([startsAt, endsAt])
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   String      @unique
+  invoiceNumber String?     @unique
+  status        OrderStatus @default(pending_payment)
+
+  zone          Zone
+
+  packageId     String
+  package       ServicePackage @relation(fields: [packageId], references: [id])
+  
+  customerId     String?
+  customer       Customer? @relation(fields: [customerId], references: [id])
+
+  customerNumber String?   // snapshot (Kundennummer на момент заказа)
+
+  serviceStartsAt DateTime
+  serviceEndsAt   DateTime
+  bufferEndsAt    DateTime
+
+  customerName  String
+  email         String
+  phone         String
+
+  street        String
+  houseNumber   String
+  postalCode    String
+  city          String
+  floorElevator String?
+  doorCode      String?
+
+  problemText   String
+  deviceType    String
+  deviceModel   String?
+
+  privacyAcceptedAt  DateTime
+  securityAcceptedAt DateTime
+  widerrufAcceptedAt DateTime?
+
+  currency      String @default("EUR")
+  subtotalCents Int
+  surchargeCents Int
+  totalCents    Int
+
+  surcharges    OrderSurcharge[]
+
+  stripeCheckoutSessionId String?
+  stripePaymentIntentId   String?
+  paidAt                  DateTime?
+
+  pdfPath String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([serviceStartsAt])
+  @@index([status])
+}
+
+model OrderSurcharge {
+  id          String @id @default(cuid())
+  orderId     String
+  order       Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  code        String
+  title       String
+  kind        String  // fixed|percent
+  value       Int     // cents if fixed, percent if percent
+  amountCents Int     // computed gross amount in cents (what actually added)
+
+  createdAt   DateTime @default(now())
+
+  @@index([orderId])
+}
+
+model Customer {
+  id            String   @id @default(cuid())
+  customerNumber String  @unique // Kundennummer, например K-2025-000001
+
+  email         String   @unique
+  phone         String?
+  name          String?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  orders        Order[]
+
+  @@index([createdAt])
+}
+
+model Counter {
+  key   String @id
+  value Int
+}
